@@ -14,7 +14,7 @@ This repository collects the latest daily atmospheric carbon dioxide (CO2) measu
 
 Run this command
 
-    wget https://scrippsco2.ucsd.edu/assets/data/atmospheric/stations/in_situ_co2/daily/daily_in_situ_co2_mlo.csv -o input_data/daily_in_situ_co2_mlo.csv
+    curl -L -o input_data/daily_in_situ_co2_mlo.csv https://keelinglabsites.ucsd.edu/websitedataco2/daily_in_situ_co2_mlo.csv
 
 For pre-1958, we use a monthly dataset from the ETH-Zürich _Institute for Atmospheric and Climate Science_.
 
@@ -26,7 +26,7 @@ Units _ppm_ stand for "parts per million". Read more about atmospheric CO2 [here
 
 Two CSV files containg atmospheric co2 ppm data
 
-+ **new:** with daily data from roughly 1958 to present https://scrippsco2.ucsd.edu/assets/data/atmospheric/stations/in_situ_co2/daily/daily_in_situ_co2_mlo.csv
++ **new:** with daily data from roughly 1958 to present https://keelinglabsites.ucsd.edu/websitedataco2/daily_in_situ_co2_mlo.csv (licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credit: Scripps Institution of Oceanography, UC San Diego)
 
 + **old:** with monthly data from year 0 to 2014 - [ftp://data.iac.ethz.ch/CMIP6/input4MIPs/UoM/GHGConc/CMIP/mon/atmos/UoM-CMIP-1-1-0/GHGConc/gr3-GMNHSH/v20160701/mole_fraction_of_carbon_dioxide_in_air_input4MIPs_GHGConcentrations_CMIP_UoM-CMIP-1-1-0_gr3-GMNHSH_000001-201412.csv](ftp://data.iac.ethz.ch/CMIP6/input4MIPs/UoM/GHGConc/CMIP/mon/atmos/UoM-CMIP-1-1-0/GHGConc/gr3-GMNHSH/v20160701/mole_fraction_of_carbon_dioxide_in_air_input4MIPs_GHGConcentrations_CMIP_UoM-CMIP-1-1-0_gr3-GMNHSH_000001-201412.csv)
 

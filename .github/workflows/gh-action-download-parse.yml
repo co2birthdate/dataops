@@ -1,9 +1,12 @@
 name: download and parse and git checkin
 
 on:
-  push:
+  workflow_dispatch:
   schedule:
-    - cron:  '0 4 * * */7' # run at 4 UTC, one time per week
+    - cron: '0 4 * * 0' # Sundays at 04:00 UTC
+
+permissions:
+  contents: write
 
 jobs:
   get_newest_data:
@@ -11,36 +14,27 @@ jobs:
     timeout-minutes: 10
 
     steps:
-    - name: work around permission issue
-      run: git config --global --add safe.directory /github/workspace
+    - uses: actions/checkout@v4
 
-    - uses: actions/checkout@v2
-    - name: wget daily
-      uses: wei/wget@v1
+    - name: download daily data
+      run: curl --fail --silent --show-error --location --output input_data/daily_in_situ_co2_mlo.csv https://keelinglabsites.ucsd.edu/websitedataco2/daily_in_situ_co2_mlo.csv
+
+    - uses: actions/setup-python@v5
       with:
-        args: --no-check-certificate -O input_data/daily_in_situ_co2_mlo.csv https://scrippsco2.ucsd.edu/assets/data/atmospheric/stations/in_situ_co2/daily/daily_in_situ_co2_mlo.csv
- 
-    - uses: actions/setup-python@v2
-      with:
-        python-version: '3.10'
-    
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-   
+        python-version: '3.12'
+        cache: pip
+
+    - name: install dependencies
+      run: pip install -r requirements.txt
+
     - name: run parsing script
       run: |
         python blend_data.py
         python plot_data.py
 
-    - name: push
-      uses: github-actions-x/commit@v2.7
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        push-branch: 'master'
-        commit-message: 'auto-data-update'
-        force-add: 'true'
-        files: input_data/* output_data/* data_availability.png
-        name: philshem
-        email: philshem@pm.me
+    - name: commit and push
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add input_data output_data data_availability.png
+        git diff --cached --quiet || (git commit -m 'auto-data-update' && git push)

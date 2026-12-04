@@ -15,8 +15,8 @@ START_YEAR = 1900
 
 def main():
 
-	# wget https://scrippsco2.ucsd.edu/assets/data/atmospheric/stations/in_situ_co2/daily/daily_in_situ_co2_mlo.csv --no-check-certificate
-	url_new_daily = 'https://scrippsco2.ucsd.edu/assets/data/atmospheric/stations/in_situ_co2/daily/daily_in_situ_co2_mlo.csv'
+	# wget https://keelinglabsites.ucsd.edu/websitedataco2/daily_in_situ_co2_mlo.csv
+	url_new_daily = 'https://keelinglabsites.ucsd.edu/websitedataco2/daily_in_situ_co2_mlo.csv'
 	#url_old_monthly = 'ftp://data.iac.ethz.ch/CMIP6/input4MIPs/UoM/GHGConc/CMIP/mon/atmos/UoM-CMIP-1-1-0/GHGConc/gr3-GMNHSH/v20160701/mole_fraction_of_carbon_dioxide_in_air_input4MIPs_GHGConcentrations_CMIP_UoM-CMIP-1-1-0_gr3-GMNHSH_000001-201412.csv'
 	url_old_monthly = 'https://raw.githubusercontent.com/co2birthdate/dataops/master/input_data/mole_fraction_of_carbon_dioxide_in_air_input4MIPs_GHGConcentrations_CMIP_UoM-CMIP-1-1-0_gr3-GMNHSH_000001-201412.csv'
 
@@ -37,20 +37,21 @@ def main():
 		generate_max(df)
 
 	else:
-		print('WARNING: data quality issues.')
+		# non-zero exit, so the scheduled workflow fails instead of committing stale data
+		raise SystemExit('ERROR: data quality issues, latest value is older than 60 days.')
 
 
 def check_latest(df):
 	# latest available data should be within ~60 days
 	# otherwise, there could be a data quality issue
-	latest = df.last('1D').index[0]
+	latest = df.index[-1]
 	status = (datetime.now() - latest).days < 60
 	return status
 
 def generate_max(df):
 
 	# finds most recent value and its corresponding date
-	df = df.last('1D')
+	df = df.iloc[[-1]]
 	df = df.reset_index()
 	df['date'] = df.date.dt.strftime('%Y-%m-%d')
 	#df.index = df.index.strftime('%Y-%m-%d')
@@ -110,7 +111,9 @@ def get_new_daily(url):
 
 	# parse the daily data back to 1958 and up to the present
 
-	df = pd.read_csv(url,comment='%', names = ['Yr', 'Mn', 'Dy', 'co2_new', 'NB', 'scale'])
+	# the file has a 7th column, sta (sampling station: mlo, or occasionally mko); a file with
+	# only 6 columns is read too, sta is then empty
+	df = pd.read_csv(url,comment='%', names = ['Yr', 'Mn', 'Dy', 'co2_new', 'NB', 'scale', 'sta'])
 
 	# https://stackoverflow.com/a/37103131/2327328
 	df['date'] = pd.to_datetime(dict(year=df.Yr, month=df.Mn, day=df.Dy))
